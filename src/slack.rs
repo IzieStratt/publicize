@@ -40,18 +40,17 @@ impl Slack {
             .ok_or_else(|| anyhow!("no url in apps.connections.open response"))
     }
 
-    /// Calls a Web API method as the admin user. Works with an OAuth user
-    /// token (xoxp) or a browser session token (xoxc + `d` cookie).
+    /// Calls a Web API method as the admin user, with their OAuth user token (xoxp).
     async fn admin_post(&self, method: &str, params: &[(&str, &str)]) -> Result<Value> {
-        let mut req = self
+        let resp: Value = self
             .http
             .post(format!("https://slack.com/api/{method}"))
             .bearer_auth(&self.cfg.admin_token)
-            .form(params);
-        if let Some(cookie) = &self.cfg.admin_cookie {
-            req = req.header("Cookie", format!("d={cookie}"));
-        }
-        let resp: Value = req.send().await?.json().await?;
+            .form(params)
+            .send()
+            .await?
+            .json()
+            .await?;
         if resp["ok"].as_bool() != Some(true) {
             let err = resp["error"].as_str().unwrap_or("unknown");
             return Err(anyhow!("{method} failed: {err}"));

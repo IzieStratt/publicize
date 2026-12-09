@@ -4,8 +4,6 @@ use anyhow::{anyhow, Result};
 pub struct Config {
     pub app_token: String,
     pub admin_token: String,
-    /// Only needed when SLACK_ADMIN_TOKEN is a browser session token (xoxc).
-    pub admin_cookie: Option<String>,
     /// Who to point people at when they're refused.
     pub contact_user: Option<String>,
     /// Nemo's channel manager API (base URL and `nemo_live_` key), checked first when set.
@@ -23,7 +21,6 @@ impl Config {
             app_token: get("SLACK_APP_TOKEN")?,
             admin_token: get("SLACK_ADMIN_TOKEN")?,
             contact_user: std::env::var("PUBLICIZE_CONTACT").ok().filter(|c| !c.is_empty()),
-            admin_cookie: std::env::var("SLACK_ADMIN_COOKIE").ok().filter(|c| !c.is_empty()),
         })
     }
 }

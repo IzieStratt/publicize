@@ -14,8 +14,7 @@ https://izie.top did
 2. the installing user must be an org admin/owner. their user token (`xoxp-…`) is what flips the channel. bot tokens get `not_allowed_token_type`
 3. set env vars:
    - `SLACK_APP_TOKEN`: app-level token (`xapp-…`, `connections:write`) for socket mode
-   - `SLACK_ADMIN_TOKEN`: the admin's user token (`xoxp-…`). a browser session token (`xoxc-…`) works too
-   - `SLACK_ADMIN_COOKIE`: only needed with an `xoxc` token (the `d` cookie value)
+   - `SLACK_ADMIN_TOKEN`: the admin's user token (`xoxp-…`)
    - `PUBLICIZE_CONTACT` (optional): user ID to mention when someone gets refused
    - `NEMO_API_URL` + `NEMO_API_KEY` (optional): `https://nemo.hackclub.com` and a `nemo_live_` key from nemo.hackclub.com/settings/keys (channel manager scope, needs reviewer approval). checked first; members who haven't opted in fall back to slack
 4. `cargo run --release`
