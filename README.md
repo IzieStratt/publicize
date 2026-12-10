@@ -7,7 +7,7 @@ run `/publicize` in a private channel, no need to invite anyone. you just gotta 
 - workspace/org owner or admin (finally a way for mobile!)
 
 ## who made dis?
-https://izie.top did
+[https://izie.top](izie) did
 
 ## setup
 1. create the app from `manifest.json` and install it **org-wide** (the `admin.*` methods only work on an Enterprise Grid org install)
