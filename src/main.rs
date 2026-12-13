@@ -40,8 +40,13 @@ async fn main() -> Result<()> {
         return Ok(());
     }
 
+    // The admin user whose token we hold. Adding it to a private channel is
+    // the other way to publicize (see `handle_join`).
+    let self_id = slack.self_user_id().await?;
+    info!("running as {self_id}");
+
     loop {
-        if let Err(e) = run_once(&slack).await {
+        if let Err(e) = run_once(&slack, &self_id).await {
             error!("socket session ended: {e:#}");
         }
         tokio::time::sleep(std::time::Duration::from_secs(3)).await;
@@ -49,7 +54,7 @@ async fn main() -> Result<()> {
     }
 }
 
-async fn run_once(slack: &Slack) -> Result<()> {
+async fn run_once(slack: &Slack, self_id: &str) -> Result<()> {
     let ws_url = slack.open_socket().await?;
     let (mut ws, _) = tokio_tungstenite::connect_async(&ws_url).await?;
     info!("socket mode connected");
@@ -79,6 +84,25 @@ async fn run_once(slack: &Slack) -> Result<()> {
                         if !response_url.is_empty() {
                             let _ = slack.respond(&response_url, ERROR_TEXT).await;
                         }
+                    }
+                });
+            }
+            Some("events_api") => {
+                if let Some(envelope_id) = env["envelope_id"].as_str() {
+                    let ack = serde_json::json!({ "envelope_id": envelope_id });
+                    ws.send(Message::Text(ack.to_string())).await?;
+                }
+                let event = &env["payload"]["event"];
+                if event["type"].as_str() != Some("member_joined_channel")
+                    || event["user"].as_str() != Some(self_id)
+                {
+                    continue;
+                }
+                let slack = slack.clone();
+                let event = event.clone();
+                tokio::spawn(async move {
+                    if let Err(e) = handle_join(&slack, event).await {
+                        error!("join handler error: {e:#}");
                     }
                 });
             }
@@ -129,4 +153,56 @@ async fn handle_slash(slack: &Slack, payload: Value) -> Result<()> {
         }
     }
     Ok(())
+}
+
+/// The admin user was added to a channel: publicize it if whoever added it is
+/// allowed to, tell them how it went, then leave.
+async fn handle_join(slack: &Slack, event: Value) -> Result<()> {
+    let channel_id = event["channel"].as_str().unwrap_or_default();
+    if channel_id.is_empty() {
+        return Ok(());
+    }
+    // Blank when nobody invited us (joined by hand, default channel, ...).
+    let inviter = event["inviter"].as_str().filter(|i| !i.is_empty());
+
+    let result = publicize_for(slack, channel_id, inviter).await;
+    if let (Some(inviter), Ok(text)) = (inviter, &result) {
+        if let Err(e) = slack.post_ephemeral(channel_id, inviter, text).await {
+            warn!("couldn't tell {inviter} in {channel_id}: {e:#}");
+        }
+    }
+    if let Err(e) = slack.leave(channel_id).await {
+        warn!("couldn't leave {channel_id}: {e:#}");
+    }
+    result.map(|_| ())
+}
+
+/// Returns the text to show the inviter.
+async fn publicize_for(slack: &Slack, channel_id: &str, inviter: Option<&str>) -> Result<String> {
+    let (is_private, creator) = slack.channel_info(channel_id).await;
+    if !is_private {
+        return Ok(":neocat: this channel already public".to_owned());
+    }
+
+    let Some(inviter) = inviter else {
+        info!("added to {channel_id} with no inviter, leaving");
+        return Ok(String::new());
+    };
+
+    let allowed = manager::is_fire_dept(slack, inviter).await
+        || manager::is_channel_manager(slack, inviter, channel_id, creator.as_deref()).await?;
+    if !allowed {
+        return Ok(match &slack.cfg().contact_user {
+            Some(u) => format!("{REFUSE_TEXT}, if this seems wrong reach out to <@{u}>"),
+            None => REFUSE_TEXT.to_owned(),
+        });
+    }
+
+    Ok(match slack.convert_to_public(channel_id).await {
+        Ok(()) => ":kitty-wow: meoww ur channel public now :3".to_owned(),
+        Err(e) => {
+            warn!("convert failed for {channel_id}: {e:#}");
+            "Couldn't convert this channel. Try again, or ping an admin.".to_owned()
+        }
+    })
 }

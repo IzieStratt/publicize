@@ -23,3 +23,17 @@ pub async fn is_channel_manager(
 
     Ok(creator == Some(user_id))
 }
+
+/// Fire Department members can publicize any channel (join path only).
+pub async fn is_fire_dept(slack: &Slack, user_id: &str) -> bool {
+    let Some(group) = slack.cfg().fire_dept_group.as_deref() else {
+        return false;
+    };
+    match slack.usergroup_members(group).await {
+        Ok(members) => members.iter().any(|m| m == user_id),
+        Err(e) => {
+            tracing::warn!("fire dept lookup failed: {e:#}");
+            false
+        }
+    }
+}
