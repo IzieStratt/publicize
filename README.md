@@ -6,7 +6,7 @@ run `/publicize` in a private channel, no need to invite anyone. you just gotta 
 - channel creator (if there are no managers)
 - workspace/org owner or admin (finally a way for mobile!)
 
-or add the admin user (whoever's token the bot runs on) to the private channel. if you're the cm, the creator, or in fire dept, it flips the channel public, tells you, and leaves. if not it just tells you and leaves
+or add the admin user (whoever's token the bot runs on) to the private channel. if you're an admin/owner, the cm, or the creator, it flips the channel public, tells you, and leaves. if not it just tells you and leaves
 
 ## who made dis?
 [izie](https://izie.top) did
@@ -18,7 +18,6 @@ or add the admin user (whoever's token the bot runs on) to the private channel. 
    - `SLACK_APP_TOKEN`: app-level token (`xapp-…`, `connections:write`) for socket mode
    - `SLACK_ADMIN_TOKEN`: the admin's user token (`xoxp-…`)
    - `PUBLICIZE_CONTACT` (optional): user ID to mention when someone gets refused
-   - `FIRE_DEPT_GROUP` (optional): user group ID whose members can publicize any channel by adding the admin user
    - `NEMO_API_URL` + `NEMO_API_KEY` (optional): `https://nemo.hackclub.com` and a `nemo_live_` key from nemo.hackclub.com/settings/keys (channel manager scope, needs reviewer approval). checked first; members who haven't opted in fall back to slack
 4. `cargo run --release`
 

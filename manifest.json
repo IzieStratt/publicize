@@ -22,7 +22,6 @@
         "users:read",
         "groups:read",
         "channels:read",
-        "usergroups:read",
         "chat:write",
         "groups:write",
         "channels:write"

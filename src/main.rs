@@ -189,16 +189,15 @@ async fn publicize_for(slack: &Slack, channel_id: &str, inviter: Option<&str>) -
         return Ok(String::new());
     };
 
-    let allowed = manager::is_fire_dept(slack, inviter).await
-        || manager::is_channel_manager(slack, inviter, channel_id, creator.as_deref()).await?;
-    if !allowed {
+    // Admins/owners, channel managers, or the creator, same as /publicize.
+    if !manager::is_channel_manager(slack, inviter, channel_id, creator.as_deref()).await? {
         return Ok(match &slack.cfg().contact_user {
             Some(u) => format!("{REFUSE_TEXT}, if this seems wrong reach out to <@{u}>"),
             None => REFUSE_TEXT.to_owned(),
         });
     }
 
-    Ok(match slack.convert_to_public(channel_id).await {
+    Ok(match slack.member_convert_to_public(channel_id).await {
         Ok(()) => ":kitty-wow: meoww ur channel public now :3".to_owned(),
         Err(e) => {
             warn!("convert failed for {channel_id}: {e:#}");

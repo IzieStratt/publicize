@@ -67,6 +67,14 @@ impl Slack {
         Ok(())
     }
 
+    /// The client's own convert call (undocumented, not in `admin.*`). A
+    /// workspace admin who is in the channel can flip it, no org admin needed.
+    pub async fn member_convert_to_public(&self, channel_id: &str) -> Result<()> {
+        self.admin_post("conversations.convertToPublic", &[("channel", channel_id)])
+            .await?;
+        Ok(())
+    }
+
     pub async fn channel_managers(&self, channel_id: &str) -> Result<Vec<String>> {
         // Built-in "Channel Manager" role ID, as returned by
         // admin.roles.entity.listAssignments (not in Slack's public docs).
@@ -170,18 +178,6 @@ impl Slack {
             .as_str()
             .map(str::to_owned)
             .ok_or_else(|| anyhow!("no user_id in auth.test response"))
-    }
-
-    pub async fn usergroup_members(&self, group_id: &str) -> Result<Vec<String>> {
-        let resp = self
-            .admin_post("usergroups.users.list", &[("usergroup", group_id)])
-            .await?;
-        Ok(resp["users"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|u| u.as_str().map(str::to_owned))
-            .collect())
     }
 
     /// Ephemeral message from the admin user, seen only by `user_id`.

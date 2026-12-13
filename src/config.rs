@@ -9,9 +9,6 @@ pub struct Config {
     /// Nemo's channel manager API (base URL and `nemo_live_` key), checked first when set.
     pub nemo_url: Option<String>,
     pub nemo_key: Option<String>,
-    /// Fire Department user group ID. Its members may publicize any channel
-    /// by adding the admin user to it.
-    pub fire_dept_group: Option<String>,
 }
 
 impl Config {
@@ -24,7 +21,6 @@ impl Config {
             app_token: get("SLACK_APP_TOKEN")?,
             admin_token: get("SLACK_ADMIN_TOKEN")?,
             contact_user: std::env::var("PUBLICIZE_CONTACT").ok().filter(|c| !c.is_empty()),
-            fire_dept_group: opt("FIRE_DEPT_GROUP"),
         })
     }
 }
