@@ -67,14 +67,6 @@ impl Slack {
         Ok(())
     }
 
-    /// The client's own convert call (undocumented, not in `admin.*`). A
-    /// workspace admin who is in the channel can flip it, no org admin needed.
-    pub async fn member_convert_to_public(&self, channel_id: &str) -> Result<()> {
-        self.admin_post("conversations.convertToPublic", &[("channel", channel_id)])
-            .await?;
-        Ok(())
-    }
-
     pub async fn channel_managers(&self, channel_id: &str) -> Result<Vec<String>> {
         // Built-in "Channel Manager" role ID, as returned by
         // admin.roles.entity.listAssignments (not in Slack's public docs).
