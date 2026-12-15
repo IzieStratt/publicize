@@ -20,10 +20,15 @@
         "admin.conversations:read",
         "admin.roles:read",
         "users:read",
-        "groups:read"
+        "groups:read",
+        "channels:read",
+        "chat:write",
+        "groups:write",
+        "channels:write"
       ]
     } },
   "settings": {
+    "event_subscriptions": { "user_events": ["member_joined_channel"] },
     "org_deploy_enabled": true,
     "socket_mode_enabled": true,
     "interactivity": { "is_enabled": true },

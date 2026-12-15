@@ -23,3 +23,4 @@ pub async fn is_channel_manager(
 
     Ok(creator == Some(user_id))
 }
+

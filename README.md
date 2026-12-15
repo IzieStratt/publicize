@@ -6,6 +6,8 @@ run `/publicize` in a private channel, no need to invite anyone. you just gotta 
 - channel creator (if there are no managers)
 - workspace/org owner or admin (finally a way for mobile!)
 
+or add the admin user (whoever's token the bot runs on) to the private channel. if you're an admin/owner, the cm, or the creator, it flips the channel public, tells you, and leaves. if not it just tells you and leaves
+
 ## who made dis?
 [izie](https://izie.top) did
 

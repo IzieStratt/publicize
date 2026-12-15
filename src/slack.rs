@@ -163,6 +163,31 @@ impl Slack {
         ))
     }
 
+    /// User ID of the admin whose token we hold.
+    pub async fn self_user_id(&self) -> Result<String> {
+        let resp = self.admin_post("auth.test", &[]).await?;
+        resp["user_id"]
+            .as_str()
+            .map(str::to_owned)
+            .ok_or_else(|| anyhow!("no user_id in auth.test response"))
+    }
+
+    /// Ephemeral message from the admin user, seen only by `user_id`.
+    pub async fn post_ephemeral(&self, channel_id: &str, user_id: &str, text: &str) -> Result<()> {
+        self.admin_post(
+            "chat.postEphemeral",
+            &[("channel", channel_id), ("user", user_id), ("text", text)],
+        )
+        .await?;
+        Ok(())
+    }
+
+    pub async fn leave(&self, channel_id: &str) -> Result<()> {
+        self.admin_post("conversations.leave", &[("channel", channel_id)])
+            .await?;
+        Ok(())
+    }
+
     pub async fn respond(&self, response_url: &str, text: &str) -> Result<()> {
         let resp = self
             .http
